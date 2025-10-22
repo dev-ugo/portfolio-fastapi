@@ -6,6 +6,9 @@ Ce fichier configure et lance l'application FastAPI avec toutes ses routes.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.routes import auth
+from src.infrastructure.database.connection import init_db
+
 # Configuration de l'application FastAPI
 app = FastAPI(
     title="Portfolio Tracker API",
@@ -21,6 +24,19 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Inclure les routes d'authentification
+app.include_router(auth.router)
+
+
+@app.on_event("startup")
+def on_startup():
+    """
+    Fonction exécutée au démarrage de l'application.
+    
+    Initialise la base de données en créant les tables si nécessaire.
+    """
+    init_db()
 
 
 @app.get("/")
